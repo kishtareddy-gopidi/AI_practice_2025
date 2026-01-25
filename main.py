@@ -1,16 +1,45 @@
-# This is a sample Python script.
+import os
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
-
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+from chatbot import ChatBot
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+def main() -> None:
+    model = os.getenv("OLLAMA_MODEL", "mistral")
+    host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+    bot = ChatBot(model=model, host=host)
+
+    print("Ollama CLI Chat")
+    print(f"- Model: {model}")
+    print(f"- Host:  {host}")
+    print("Commands: /reset, /exit")
+    print()
+
+    while True:
+        try:
+            user = input("you> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nbye")
+            return
+
+        if not user:
+            continue
+        if user.lower() in {"/exit", "exit", "quit", "/quit"}:
+            print("bye")
+            return
+        if user.lower() == "/reset":
+            bot.reset()
+            print("(reset)")
+            continue
+
+        try:
+            reply = bot.ask(user)
+        except Exception as e:
+            print(f"error: {e}")
+            continue
+
+        print(f"bot> {reply}")
+
+
+if __name__ == "__main__":
+    main()
